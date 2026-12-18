@@ -91,7 +91,7 @@ void testRandomChanges() {
     for (int i = 0; i < 50000 && passed; ++i) {
         const std::size_t h = random() % 4;
         const std::size_t other = random() % 4;
-        const unsigned action = random() % 100;
+        const auto action = random() % 100;
         if (action < 55) {
             const int value = static_cast<int>(random() % 1000);
             heaps[h].push(value);
