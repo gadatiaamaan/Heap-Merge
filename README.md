@@ -1,64 +1,85 @@
-# Heap Merging Program
+# Heap Merge
 
-## Description
+[![CI](https://github.com/gadatiaamaan/Heap-Merge/actions/workflows/ci.yml/badge.svg)](https://github.com/gadatiaamaan/Heap-Merge/actions/workflows/ci.yml)
 
-Welcome to my Heap Merging Program! This program merges two heaps represented as arrays using a binary heap data structure. It implements heap merging through the use of a binary tree and the merging of individual nodes while maintaining the heap property.
+A priority queue in C++17 that can be merged with another one almost instantly. It's a skew heap, a self-adjusting binary tree, with a small program to explore it and no dependencies.
 
-## Input
-
-The program takes two input arrays representing two separate heaps:
-
-Heap A: 4, 19, 8, 27, 20, 12, 43, 15, 25
-
-Heap B: 6, 8, 7, 14
-
-## Output
-
-The output of the program is the merged heap represented as an array, displaying the elements in ascending order according to the heap property.
-
-## Usage
-
-To compile and run the program, execute the following commands in the terminal:
+**The short version:** the [Overview](docs/OVERVIEW.md) covers what it does and how it's built, in two minutes.
 
 ```
-make
-./heap_merge
+> a 5 1 9
+Size: 3, smallest: 1
+
+> b 4 2
+Size: 2, smallest: 2
+
+> merge
+Heap A: 5 numbers
+┌── 9
+1
+│   ┌── 4
+└── 2
+    └── 5
+
+> drain
+1 2 4 5 9
 ```
 
-After execution, the merged heap will be displayed in the terminal.
+The tree is drawn on its side, with the smallest value on the left.
 
-## Cleanup
+## Run it
 
-To clean up generated files after running the program, you can use the command:
+You need `make` and a C++17 compiler.
 
+```sh
+make run        # build and start the program
+make test       # run the tests
+make sanitize   # run the tests with memory and undefined behavior checks
+make leakcheck  # run the tests under Valgrind (Linux)
 ```
-make clean
+
+Enter `sample` to load two heaps, or `help` to see every command.
+
+## Use the heap
+
+`SkewHeap.h` is all you need.
+
+```cpp
+#include "SkewHeap.h"
+
+SkewHeap<int> a;
+SkewHeap<int> b;
+a.push(5);
+b.push(2);
+
+a.merge(std::move(b));  // b is now empty
+a.pop();                // 2
+a.top();                // 5
 ```
 
-This will remove any generated executable or object files.
+Use `SkewHeap<int, std::greater<int>>` to keep the largest value on top.
 
-## Technologies, Algorithms, and Concepts Used
+## Why not `std::priority_queue`?
 
-### Technologies:
+The usual heap is stored in an array. It's fast, but merging two of them means rebuilding the whole array. A skew heap only follows one path down each tree. Enter `compare 1000000` to count the comparisons for yourself. One run gave:
 
-- **C++**: The primary programming language used for implementing the heap merging program. C++ provides robust support for data structures and algorithms necessary for efficient heap manipulation.
+| Merging two heaps of | Skew heap | Array heap |
+| --- | --- | --- |
+| 1,000 random numbers | 17 | 3,730 |
+| 1,000,000 random numbers | 21 | 3,762,843 |
 
-### Data Structures:
+When nothing needs merging, the array heap is the better choice, because it uses less memory.
 
-- **Binary Tree**: Implemented using the Node class to represent elements in the heap. The binary tree structure facilitates the merging of heaps by providing a hierarchical organization of elements.
+## How it works
 
-- **Binary Heap**: Utilized to maintain the heap property and perform operations such as insertion, merging, and extraction of the minimum element efficiently.
+Everything is a merge. Adding a value merges a heap that holds only that value. Removing the top merges its two sides.
 
-### Algorithms:
+To merge, walk down the right side of both trees, always taking the smaller value next. At each step, swap the left and right sides of the node. Without the swap, the right side would keep getting longer. With it, each operation takes O(log n) steps on average over any series of them.
 
-- **Heap Merging**: Implemented recursively to merge two heaps while preserving the heap property. The merging process involves comparing the root nodes of the two heaps and recursively merging their respective subtrees.
+## Files
 
-### Concepts:
-
-- **Binary Heap Property**: Maintained throughout the merging process to ensure that the resulting heap remains a valid binary heap. The property states that for a min-heap, the value of each node is less than or equal to the values of its children.
-
-- **Recursion**: Employed to traverse and merge the subtrees of the two heaps in a systematic manner. Recursion simplifies the merging process by breaking it down into smaller subproblems.
-
-- **Memory Management**: Implemented proper memory management techniques to prevent memory leaks and ensure efficient utilization of memory resources during heap merging and node creation.
-
-Enjoy exploring the Heap Merging Program!
+| File | Contents |
+| --- | --- |
+| `SkewHeap.h` | The heap |
+| `main.cpp` | The program for exploring it |
+| `tests/test_skew_heap.cpp` | The tests |

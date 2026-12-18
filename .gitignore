@@ -1,0 +1,6 @@
+*.o
+/heap_merge
+/test_skew_heap
+/test_sanitize
+*.dSYM/
+.DS_Store
